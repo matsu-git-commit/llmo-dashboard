@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSettings } from './useSettings';
 import { QUERY_STALE_TIME } from '@/lib/constants';
 import { joinToCommaSeparated } from '@/lib/utils';
+import { USE_MOCK_DATA, mockOverview } from '@/lib/mockData';
 import type { DashboardOverview } from '@/types';
 
 interface OverviewParams {
@@ -17,6 +18,22 @@ async function fetchOverview(
   dataSource: string,
   country: string
 ): Promise<DashboardOverview> {
+  // 仮データを使用する場合
+  if (USE_MOCK_DATA) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    const allBrands = [brand, ...competitors.filter(Boolean)];
+    const sovData = allBrands.map((b, i) => ({
+      brand: b,
+      shareOfVoice: i === 0 ? 34.2 : mockOverview.sov[i]?.shareOfVoice || 15 + Math.random() * 10,
+    }));
+
+    return {
+      ...mockOverview,
+      sov: sovData,
+    };
+  }
+
   const params = new URLSearchParams({
     brand,
     competitors: joinToCommaSeparated(competitors),

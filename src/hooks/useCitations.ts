@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSettings } from './useSettings';
 import { QUERY_STALE_TIME } from '@/lib/constants';
 import { joinToCommaSeparated } from '@/lib/utils';
+import { USE_MOCK_DATA, generateMockCitedDomains, generateMockCitedPages } from '@/lib/mockData';
 import type { CitedDomainItem, CitedPageItem } from '@/types';
 
 interface CitationsParams {
@@ -31,6 +32,16 @@ async function fetchCitedDomains(
   limit: number,
   offset: number
 ): Promise<CitedDomainsResponse> {
+  // 仮データを使用する場合
+  if (USE_MOCK_DATA) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const mockData = generateMockCitedDomains();
+    return {
+      data: mockData.data.slice(offset, offset + limit) as CitedDomainItem[],
+      total: mockData.total,
+    };
+  }
+
   const params = new URLSearchParams({
     brand,
     competitors: joinToCommaSeparated(competitors),
@@ -58,6 +69,16 @@ async function fetchCitedPages(
   limit: number,
   offset: number
 ): Promise<CitedPagesResponse> {
+  // 仮データを使用する場合
+  if (USE_MOCK_DATA) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const mockData = generateMockCitedPages();
+    return {
+      data: mockData.data.slice(offset, offset + limit) as CitedPageItem[],
+      total: mockData.total,
+    };
+  }
+
   const params = new URLSearchParams({
     brand,
     competitors: joinToCommaSeparated(competitors),

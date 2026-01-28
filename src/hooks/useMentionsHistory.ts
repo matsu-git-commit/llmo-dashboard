@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSettings } from './useSettings';
 import { QUERY_STALE_TIME } from '@/lib/constants';
 import { getDateRangeFromPreset, joinToCommaSeparated } from '@/lib/utils';
+import { USE_MOCK_DATA, generateMockMentionsHistory } from '@/lib/mockData';
 import type { MentionsHistoryItem } from '@/types';
 
 interface MentionsHistoryParams {
@@ -24,6 +25,12 @@ async function fetchMentionsHistory(
   dateFrom: string,
   dateTo: string
 ): Promise<MentionsHistoryResponse> {
+  // 仮データを使用する場合
+  if (USE_MOCK_DATA) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return generateMockMentionsHistory(brand);
+  }
+
   const params = new URLSearchParams({
     brand,
     competitors: joinToCommaSeparated(competitors),
